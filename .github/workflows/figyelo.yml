@@ -1,0 +1,79 @@
+name: RTX 5070 figyelő
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "Mit csináljon?"
+        type: choice
+        options:
+          - figyeles
+          - bolt-teszt
+          - ertesites-teszt
+        default: figyeles
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rtx5070-figyelo
+  cancel-in-progress: false
+
+jobs:
+  figyel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TZ: Europe/Budapest
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Csomagok telepítése
+        run: pip install requests beautifulsoup4
+
+      - name: Előző állapot visszatöltése
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            allapot.json
+            artortenet.csv
+          key: allapot-${{ github.run_id }}
+          restore-keys: allapot-
+
+      - name: Figyelés
+        run: |
+          case "${{ github.event.inputs.mod }}" in
+            bolt-teszt)      python gpu_figyelo.py --test ;;
+            ertesites-teszt) python gpu_figyelo.py --notify-test ;;
+            *)               python gpu_figyelo.py --once ;;
+          esac
+
+      - name: Állapot mentése
+        if: always() && hashFiles('allapot.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            allapot.json
+            artortenet.csv
+          key: allapot-${{ github.run_id }}
+
+      - name: Életjel (hogy a GitHub ne kapcsolja ki 60 nap után)
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
+            date > utolso_eletjel.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add utolso_eletjel.txt
+            git commit -m "életjel"
+            git push
+          fi
