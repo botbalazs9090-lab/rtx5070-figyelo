@@ -1,0 +1,66 @@
+{
+  "interval_minutes": 10,
+  "max_price": 330000,
+  "min_drop_percent": 1,
+  "queries": [
+    "rtx 5070"
+  ],
+  "model_regex": "rtx[\\s\\-]*5070",
+  "exclude_regex": [
+    "5070\\s*-?\\s*ti\\b",
+    "N507T",
+    "\\b(laptop|notebook)\\b",
+    "\\b(pc|számítógép|szamitogep|konfig|konfiguráció|gamer gép)\\b",
+    "\\b(keresek|veszek|csere)\\b"
+  ],
+  "notify": {
+    "windows_toast": false,
+    "sound": false,
+    "discord_webhook": "",
+    "ntfy_topic": ""
+  },
+  "sites": [
+    {
+      "name": "Árukereső",
+      "url": "https://www.arukereso.hu/CategorySearch.php?st={q+}",
+      "enabled": false
+    },
+    {
+      "name": "iPon",
+      "url": "https://ipon.hu/kereses?search={q}",
+      "enabled": true
+    },
+    {
+      "name": "Alza",
+      "url": "https://www.alza.hu/search.htm?exps={q}",
+      "enabled": false
+    },
+    {
+      "name": "eMAG",
+      "url": "https://www.emag.hu/search/{q}",
+      "enabled": false
+    },
+    {
+      "name": "eDigital",
+      "url": "https://edigital.hu/kereses?q={q+}",
+      "enabled": false
+    },
+    {
+      "name": "MediaMarkt",
+      "url": "https://www.mediamarkt.hu/hu/search.html?query={q}",
+      "enabled": false
+    },
+    {
+      "name": "PCX",
+      "url": "https://www.pcx.hu/kereses?q={q+}",
+      "enabled": true
+    },
+    {
+      "name": "Hardverapró",
+      "url": "https://hardverapro.hu/aprok/hardver/videokartya/keres.php?stext={q+}",
+      "enabled": true,
+      "used": true,
+      "max_price": 300000
+    }
+  ]
+}
